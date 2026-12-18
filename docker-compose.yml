@@ -1,0 +1,131 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: telemed_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-telemedicine_db}
+      POSTGRES_USER: ${POSTGRES_USER:-telemed_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-telemed_secret_pass}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - telemedicine_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-telemed_user} -d ${POSTGRES_DB:-telemedicine_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  rest-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: telemed_rest_api
+    restart: unless-stopped
+    command: ["sh", "-c", "npx prisma migrate deploy && node prisma/seed.js && node apiServer.js"]
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      APP_PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-telemed_user}:${POSTGRES_PASSWORD:-telemed_secret_pass}@postgres:5432/${POSTGRES_DB:-telemedicine_db}?schema=public
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev_access_secret_key_change_in_production_123456}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev_refresh_secret_key_change_in_production_123456}
+      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-https://localhost}
+      CHAT_MODE: ${CHAT_MODE:-hybrid}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-500}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-internal_research_secret}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - telemedicine_internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  websocket-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: telemed_websocket
+    restart: unless-stopped
+    command: ["node", "wsServer.js"]
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      WS_PORT: 4001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-telemed_user}:${POSTGRES_PASSWORD:-telemed_secret_pass}@postgres:5432/${POSTGRES_DB:-telemedicine_db}?schema=public
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev_access_secret_key_change_in_production_123456}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-https://localhost}
+      CHAT_MODE: ${CHAT_MODE:-hybrid}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-internal_research_secret}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rest-api:
+        condition: service_healthy
+    networks:
+      - telemedicine_internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4001/ws-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+        VITE_WS_URL: ${VITE_WS_URL:-}
+        VITE_DEFAULT_CHAT_MODE: ${VITE_DEFAULT_CHAT_MODE:-hybrid}
+    container_name: telemed_frontend
+    restart: unless-stopped
+    networks:
+      - telemedicine_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: telemed_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/certs:/etc/nginx/certs
+    depends_on:
+      rest-api:
+        condition: service_healthy
+      websocket-service:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    networks:
+      - telemedicine_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --no-check-certificate --spider https://127.0.0.1/api/v1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg_data:
+
+networks:
+  telemedicine_internal:
+    driver: bridge

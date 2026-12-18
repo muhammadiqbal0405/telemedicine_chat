@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+.env
+*.log
+nginx/certs/*.crt
+nginx/certs/*.key
+nginx/certs/*.pem
+simulator/reports/*.json
+simulator/reports/*.csv
+backend/prisma/migrations/*/migration_lock.toml.bak
