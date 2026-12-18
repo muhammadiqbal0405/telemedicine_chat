@@ -38,21 +38,7 @@ function RootRedirect() {
       </div>
     );
   }
-  if (!user) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F8FAFC] text-slate-600 text-sm p-4 text-center">
-        <p>Gagal terhubung ke server autentikasi (`rest-api`).</p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-medium hover:bg-blue-700"
-        >
-          Muat Ulang
-        </button>
-      </div>
-    );
-  }
-  return <Navigate to={getHomePathForRole(user.role)} replace />;
+  return <Navigate to={user ? getHomePathForRole(user.role) : '/login'} replace />;
 }
 
 export default function App() {
@@ -62,8 +48,8 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<RootRedirect />} />
-            <Route path="/login" element={<RootRedirect />} />
-            <Route path="/register" element={<RootRedirect />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
             {/* ADMIN ROUTES */}
             <Route

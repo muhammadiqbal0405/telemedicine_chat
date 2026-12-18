@@ -54,19 +54,15 @@ const NAV_BY_ROLE = {
 };
 
 export default function DashboardLayout() {
-  const { user, login } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = NAV_BY_ROLE[user?.role] || [];
 
-  const handleSwitchRole = async (email, targetPath) => {
-    try {
-      await login(email, 'TelemedResearch!2026');
-      navigate(targetPath);
-    } catch {
-      // ignore
-    }
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
   };
 
   const roleLabels = {
@@ -166,41 +162,13 @@ export default function DashboardLayout() {
               <p className="text-sm font-medium text-[#1E293B]">{user?.name}</p>
               <p className="text-xs text-slate-500">{user?.email}</p>
             </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleSwitchRole('admin@telemed-research.local', '/admin')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
-                  user?.role === 'admin'
-                    ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchRole('doctor1@telemed-research.local', '/doctor')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
-                  user?.role === 'doctor'
-                    ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                Dokter
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchRole('patient1@telemed-research.local', '/patient')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
-                  user?.role === 'patient'
-                    ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                Pasien
-              </button>
-            </div>
+            <button
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+            >
+              <LogOut className="w-4 h-4 text-[#DC2626]" />
+              <span>Keluar</span>
+            </button>
           </div>
         </header>
 

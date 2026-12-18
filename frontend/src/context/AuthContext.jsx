@@ -14,20 +14,10 @@ export function AuthProvider({ children }) {
       if (res?.data?.accessToken && res?.data?.user) {
         setAccessToken(res.data.accessToken);
         setUser(res.data.user);
-        return;
+      } else {
+        setAccessToken(null);
+        setUser(null);
       }
-    } catch {
-      // Fallback to auto-login as default Admin research account
-    }
-
-    try {
-      const loginRes = await authApi.login({
-        email: 'admin@telemed-research.local',
-        password: 'TelemedResearch!2026',
-        deviceId: getDeviceId(),
-      });
-      setAccessToken(loginRes.data.accessToken);
-      setUser(loginRes.data.user);
     } catch {
       setAccessToken(null);
       setUser(null);
