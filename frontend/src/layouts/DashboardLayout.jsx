@@ -17,8 +17,11 @@ import {
   Menu,
   X,
   Activity,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { getDeviceId } from '../services/deviceId';
 
 const NAV_BY_ROLE = {
@@ -55,6 +58,7 @@ const NAV_BY_ROLE = {
 
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
+  const { dark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -84,7 +88,7 @@ export default function DashboardLayout() {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                 isActive
-                  ? 'bg-[#2563EB] text-white shadow-sm'
+                  ? 'bg-[#0D9488] text-white shadow-sm'
                   : 'text-slate-300 hover:bg-white/10 hover:text-white'
               }`
             }
@@ -98,16 +102,16 @@ export default function DashboardLayout() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC]">
+    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-slate-950 dark:text-slate-100">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-[#172554] text-white shrink-0">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-[#0F172A] text-white shrink-0">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-white/10">
-          <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-[#0D9488] flex items-center justify-center">
             <Activity className="w-5 h-5 text-white" />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-bold tracking-tight truncate">TeleMed Hybrid</p>
-            <p className="text-[10px] text-blue-200 truncate">Skripsi Research System</p>
+            <p className="text-[10px] text-teal-300 truncate">Teal Healthcare System</p>
           </div>
         </div>
         {renderLinks()}
@@ -138,7 +142,7 @@ export default function DashboardLayout() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -157,14 +161,22 @@ export default function DashboardLayout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle Light/Dark Mode"
+              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
             <div className="hidden sm:block text-right">
-              <p className="text-sm font-medium text-[#1E293B]">{user?.name}</p>
-              <p className="text-xs text-slate-500">{user?.email}</p>
+              <p className="text-sm font-medium text-[#1E293B] dark:text-slate-100">{user?.name}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
             </div>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
             >
               <LogOut className="w-4 h-4 text-[#DC2626]" />
               <span>Keluar</span>
@@ -172,9 +184,33 @@ export default function DashboardLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto pb-20 lg:pb-6">
           <Outlet />
         </main>
+
+        {/* Mobile Bottom Navigation Bar (Patient & Doctor) */}
+        {(user?.role === 'patient' || user?.role === 'doctor') && (
+          <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-around h-16 px-1">
+            {navItems.slice(0, 5).map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium ${
+                      isActive ? 'text-[#0D9488]' : 'text-slate-500 dark:text-slate-400'
+                    }`
+                  }
+                >
+                  <Icon className="w-5 h-5" />
+                  <span className="truncate max-w-[64px]">{item.label.split(' ')[0]}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+        )}
       </div>
     </div>
   );

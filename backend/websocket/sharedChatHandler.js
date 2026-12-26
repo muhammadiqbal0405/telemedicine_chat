@@ -210,6 +210,36 @@ function registerNamespaceHandlers(namespace, expectedMode) {
       if (typeof ack === 'function') ack({ ok: true, data: pongPayload });
     });
 
+    // Event: typing:start / typing:stop
+    socket.on('typing:start', (payload = {}) => {
+      if (!socket.data.authenticated || !payload.conversation_id) return;
+      socket.to(`conv:${payload.conversation_id}`).emit('typing:update', {
+        conversation_id: payload.conversation_id,
+        user_id: socket.data.user.id,
+        is_typing: true,
+      });
+    });
+
+    socket.on('typing:stop', (payload = {}) => {
+      if (!socket.data.authenticated || !payload.conversation_id) return;
+      socket.to(`conv:${payload.conversation_id}`).emit('typing:update', {
+        conversation_id: payload.conversation_id,
+        user_id: socket.data.user.id,
+        is_typing: false,
+      });
+    });
+
+    // Event: message:read
+    socket.on('message:read', (payload = {}) => {
+      if (!socket.data.authenticated || !payload.conversation_id || !payload.client_message_id) return;
+      namespace.to(`conv:${payload.conversation_id}`).emit('message:read', {
+        conversation_id: payload.conversation_id,
+        client_message_id: payload.client_message_id,
+        reader_id: socket.data.user.id,
+        read_at: new Date().toISOString(),
+      });
+    });
+
     // Event: connection:reconnected (also used to join conversation room cleanly)
     socket.on('connection:reconnected', async (payload = {}, ack) => {
       if (!ensureAuthenticated(ack)) return;

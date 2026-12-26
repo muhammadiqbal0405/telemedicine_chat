@@ -52,6 +52,7 @@ export function useTelemedChat(conversationId, currentUser) {
   const [messages, setMessages] = useState([]);
   const [connectionStatus, setConnectionStatus] = useState('connecting'); // connecting | connected | disconnected | recovering
   const [simulatedOffline, setSimulatedOffline] = useState(false);
+  const [counterpartTyping, setCounterpartTyping] = useState(false);
   const [recoveryStats, setRecoveryStats] = useState({ lastRecoveredCount: 0, lastSyncAt: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -266,12 +267,28 @@ export function useTelemedChat(conversationId, currentUser) {
               m.client_message_id === receiptEvt.client_message_id
                 ? {
                     ...m,
-                    delivery_status: 'received',
+                    delivery_status: m.delivery_status === 'read' ? 'read' : 'received',
                     client_received_at: receiptEvt.received_at,
                   }
                 : m
             )
           );
+        });
+
+        socket.on('message:read', (readEvt) => {
+          if (!active) return;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.client_message_id === readEvt.client_message_id
+                ? { ...m, delivery_status: 'read' }
+                : m
+            )
+          );
+        });
+
+        socket.on('typing:update', (evt) => {
+          if (!active || evt.user_id === currentUser.id) return;
+          setCounterpartTyping(Boolean(evt.is_typing));
         });
       } catch (err) {
         if (!active) return;
@@ -375,16 +392,29 @@ export function useTelemedChat(conversationId, currentUser) {
     }
   }, [simulatedOffline]);
 
+  const emitTyping = useCallback(
+    (isTyping) => {
+      const socket = socketRef.current;
+      if (!socket || !socket.connected || !conversation) return;
+      socket.emit(isTyping ? 'typing:start' : 'typing:stop', {
+        conversation_id: conversation.id,
+      });
+    },
+    [conversation]
+  );
+
   return {
     conversation,
     messages,
     connectionStatus,
     simulatedOffline,
+    counterpartTyping,
     recoveryStats,
     deviceId: deviceIdRef.current,
     loading,
     error,
     sendMessage,
+    emitTyping,
     toggleSimulatedOffline,
   };
 }

@@ -10,6 +10,8 @@ import {
   FileText,
   Power,
   AlertTriangle,
+  Smile,
+  Copy,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -26,15 +28,18 @@ export default function ChatRoomView({ conversationId }) {
     messages,
     connectionStatus,
     simulatedOffline,
+    counterpartTyping,
     recoveryStats,
     deviceId,
     loading,
     error,
     sendMessage,
+    emitTyping,
     toggleSimulatedOffline,
   } = useTelemedChat(conversationId, user);
 
   const [inputText, setInputText] = useState('');
+  const [showEmoji, setShowEmoji] = useState(false);
   const [recordModalOpen, setRecordModalOpen] = useState(false);
   const [recordForm, setRecordForm] = useState({
     subjective: '',
@@ -55,7 +60,9 @@ export default function ChatRoomView({ conversationId }) {
     e.preventDefault();
     if (!inputText.trim()) return;
     sendMessage(inputText);
+    emitTyping(false);
     setInputText('');
+    setShowEmoji(false);
   };
 
   const openMedicalRecordModal = async () => {
@@ -229,19 +236,16 @@ export default function ChatRoomView({ conversationId }) {
         </div>
       </div>
 
-      {/* Mode Info Banner */}
-      {conversation.consultation?.chiefComplaint && (
-        <div className="px-4 py-2 bg-blue-50/60 border-b border-blue-100 text-xs text-slate-700 flex items-center justify-between gap-2">
-          <span>
-            <strong className="text-[#172554]">Keluhan Utama:</strong> {conversation.consultation.chiefComplaint}
-          </span>
-          <span className="text-slate-500 hidden sm:inline">
-            {conversation.chatMode === 'hybrid'
-              ? 'Pemulihan pesan otomatis aktif saat reconnect (REST /sync)'
-              : 'Mode pembanding: tanpa pemulihan REST API setelah reconnect'}
-          </span>
-        </div>
-      )}
+      {/* Mode Info & Non-Emergency Disclaimer */}
+      <div className="px-4 py-1.5 bg-teal-50/70 dark:bg-teal-950/40 border-b border-teal-100 dark:border-teal-900 text-[11px] text-slate-600 dark:text-slate-300 flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <strong>Prototipe Penelitian:</strong> Bukan layanan kegawatdaruratan medis.
+          {conversation.consultation?.chiefComplaint && ` • Keluhan: ${conversation.consultation.chiefComplaint}`}
+        </span>
+        {counterpartTyping && (
+          <span className="text-[#0D9488] font-medium animate-pulse">Lawan bicara sedang mengetik...</span>
+        )}
+      </div>
 
       {/* Messages List */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8FAFC] scrollbar-thin">
@@ -266,12 +270,23 @@ export default function ChatRoomView({ conversationId }) {
                 className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[80%] sm:max-w-[68%] rounded-2xl px-4 py-2.5 shadow-xs ${
+                  className={`group relative max-w-[80%] sm:max-w-[68%] rounded-2xl px-4 py-2.5 shadow-xs ${
                     isMine
-                      ? 'bg-[#2563EB] text-white rounded-br-sm'
-                      : 'bg-white text-[#1E293B] border border-slate-200 rounded-bl-sm'
+                      ? 'bg-[#0D9488] text-white rounded-br-sm'
+                      : 'bg-white dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-bl-sm'
                   }`}
                 >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(msg.content);
+                      addToast('Pesan disalin.', 'info', 1800);
+                    }}
+                    title="Salin pesan"
+                    className="hidden group-hover:flex absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 items-center justify-center text-slate-500 hover:text-[#0D9488] shadow-sm"
+                  >
+                    <Copy className="w-3 h-3" />
+                  </button>
                   <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{msg.content}</p>
                   <div
                     className={`mt-1.5 flex items-center justify-end gap-2 text-[11px] ${
@@ -306,27 +321,54 @@ export default function ChatRoomView({ conversationId }) {
       </div>
 
       {/* Message Input */}
-      <form onSubmit={handleSend} className="p-3 bg-white border-t border-slate-200 rounded-b-xl flex items-center gap-2.5">
-        <input
-          type="text"
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          placeholder={
-            simulatedOffline
-              ? 'Sedang offline — pesan diantrekan dengan UUID yang sama...'
-              : 'Tulis pesan konsultasi medis...'
-          }
-          className="flex-1 px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent"
-        />
-        <button
-          type="submit"
-          disabled={!inputText.trim()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
-        >
-          <Send className="w-4 h-4" />
-          <span className="hidden sm:inline">Kirim</span>
-        </button>
-      </form>
+      <div className="relative">
+        {showEmoji && (
+          <div className="absolute bottom-16 left-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-2 flex gap-1.5 z-20">
+            {['😊', '👍', '❤️', '🙏', '💊', '🩺'].map((em) => (
+              <button
+                key={em}
+                type="button"
+                onClick={() => setInputText((prev) => `${prev}${em}`)}
+                className="text-lg hover:scale-110 transition px-1"
+              >
+                {em}
+              </button>
+            ))}
+          </div>
+        )}
+        <form onSubmit={handleSend} className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 rounded-b-xl flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowEmoji((s) => !s)}
+            aria-label="Emoji"
+            className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <Smile className="w-5 h-5" />
+          </button>
+          <input
+            type="text"
+            value={inputText}
+            onChange={(e) => {
+              setInputText(e.target.value);
+              emitTyping(Boolean(e.target.value.trim()));
+            }}
+            placeholder={
+              simulatedOffline
+                ? 'Sedang offline — pesan diantrekan dengan UUID yang sama...'
+                : 'Tulis pesan konsultasi medis...'
+            }
+            className="flex-1 px-4 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent"
+          />
+          <button
+            type="submit"
+            disabled={!inputText.trim()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D9488] text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          >
+            <Send className="w-4 h-4" />
+            <span className="hidden sm:inline">Kirim</span>
+          </button>
+        </form>
+      </div>
 
       {/* Medical Record Modal */}
       <Modal

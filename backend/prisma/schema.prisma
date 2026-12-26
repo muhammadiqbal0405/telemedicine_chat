@@ -45,6 +45,8 @@ model User {
   phone          String?
   gender         String?
   dateOfBirth    DateTime? @map("date_of_birth") @db.Date
+  experienceYears Int?     @default(3) @map("experience_years")
+  consultationFee Int?     @default(50000) @map("consultation_fee")
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -61,6 +63,8 @@ model User {
   patientRecords       MedicalRecord[]  @relation("PatientMedicalRecords")
   createdExperiments   Experiment[]
   experimentLogs       ExperimentLog[]
+  doctorReviews        DoctorReview[]   @relation("DoctorReviews")
+  patientReviews       DoctorReview[]   @relation("PatientReviews")
 
   @@index([role, isActive])
   @@map("users")
@@ -152,6 +156,7 @@ model Consultation {
   experiment    Experiment?     @relation(fields: [experimentId], references: [id], onDelete: SetNull)
   conversation  Conversation?
   medicalRecord MedicalRecord?
+  review        DoctorReview?
 
   @@index([doctorId, status])
   @@index([patientId, status])
@@ -273,4 +278,21 @@ model ExperimentLog {
   @@index([conversationId, eventTimestamp])
   @@index([eventType, chatMode])
   @@map("experiment_logs")
+}
+
+model DoctorReview {
+  id             String   @id @default(uuid()) @db.Uuid
+  consultationId String   @unique @map("consultation_id") @db.Uuid
+  doctorId       String   @map("doctor_id") @db.Uuid
+  patientId      String   @map("patient_id") @db.Uuid
+  rating         Int
+  comment        String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  consultation Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  doctor       User         @relation("DoctorReviews", fields: [doctorId], references: [id], onDelete: Cascade)
+  patient      User         @relation("PatientReviews", fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId])
+  @@map("doctor_reviews")
 }
