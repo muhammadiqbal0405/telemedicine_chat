@@ -247,6 +247,32 @@ export default function ChatRoomView({ conversationId }) {
         )}
       </div>
 
+      {/* Mode-Specific Connection & Recovery Banner */}
+      {connectionStatus === 'disconnected' && (
+        <div className="px-4 py-2 bg-red-50 dark:bg-red-950/50 border-b border-red-200 dark:border-red-900 text-xs text-[#DC2626] flex items-center gap-2">
+          <WifiOff className="w-4 h-4 shrink-0" />
+          <span>Koneksi terputus (Offline). Pesan baru diantrekan lokal dengan UUID yang sama.</span>
+        </div>
+      )}
+      {connectionStatus === 'recovering' && conversation.chatMode === 'hybrid' && (
+        <div className="px-4 py-2 bg-teal-50 dark:bg-teal-950/60 border-b border-teal-200 dark:border-teal-800 text-xs text-[#0D9488] flex items-center gap-2">
+          <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+          <span>Koneksi pulih. Menyinkronkan pesan tertinggal melalui REST API...</span>
+        </div>
+      )}
+      {connectionStatus === 'connected' && recoveryStats.lastSyncAt && conversation.chatMode === 'hybrid' && (
+        <div className="px-4 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-200 dark:border-emerald-900 text-[11px] text-[#16A34A] flex items-center justify-between">
+          <span>
+            Sinkronisasi Hybrid selesai: {recoveryStats.lastRecoveredCount} pesan tertinggal dipulihkan sesuai sequence.
+          </span>
+        </div>
+      )}
+      {connectionStatus === 'connected' && conversation.chatMode === 'websocket_only' && (
+        <div className="px-4 py-1.5 bg-amber-50/70 dark:bg-amber-950/30 border-b border-amber-200 dark:border-amber-900 text-[11px] text-amber-800 dark:text-amber-300">
+          Mode WebSocket Only: pesan yang terlewat saat koneksi terputus tidak dipulihkan otomatis melalui REST API.
+        </div>
+      )}
+
       {/* Messages List */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8FAFC] scrollbar-thin">
         {messages.length === 0 ? (

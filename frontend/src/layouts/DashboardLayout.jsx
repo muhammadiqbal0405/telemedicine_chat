@@ -44,6 +44,7 @@ const NAV_BY_ROLE = {
     { to: '/doctor/chat', label: 'Chat Konsultasi', icon: MessageSquare },
     { to: '/doctor/history', label: 'Riwayat Konsultasi', icon: History },
     { to: '/doctor/medical-records', label: 'Rekam Medis', icon: FileHeart },
+    { to: '/doctor/profile', label: 'Profil & Pengaturan', icon: Settings },
   ],
   patient: [
     { to: '/patient', label: 'Dashboard Pasien', icon: LayoutDashboard, end: true },
@@ -53,6 +54,7 @@ const NAV_BY_ROLE = {
     { to: '/patient/chat', label: 'Chat Konsultasi', icon: MessageSquare },
     { to: '/patient/history', label: 'Riwayat Konsultasi', icon: History },
     { to: '/patient/medical-records', label: 'Rekam Medis', icon: FileHeart },
+    { to: '/patient/profile', label: 'Profil & Pengaturan', icon: Settings },
   ],
 };
 
@@ -110,8 +112,8 @@ export default function DashboardLayout() {
             <Activity className="w-5 h-5 text-white" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold tracking-tight truncate">TeleMed Hybrid</p>
-            <p className="text-[10px] text-teal-300 truncate">Teal Healthcare System</p>
+            <p className="text-sm font-bold tracking-tight truncate">MediConnect</p>
+            <p className="text-[10px] text-teal-300 truncate">Telemedicine Chat System</p>
           </div>
         </div>
         {renderLinks()}

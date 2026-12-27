@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { Activity, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getHomePathForRole } from '../routes/ProtectedRoute';
@@ -45,17 +45,46 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-[#2563EB] flex items-center justify-center text-white">
-            <Activity className="w-6 h-6" />
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 flex items-center justify-center p-4">
+      <div className="max-w-4xl w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-2">
+        {/* Left Healthcare Illustration Panel */}
+        <div className="hidden md:flex flex-col justify-between p-8 bg-gradient-to-br from-[#0D9488] to-[#115E59] text-white">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+              <Activity className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight">MediConnect</h1>
+              <p className="text-xs text-teal-100">Telemedicine Chat System</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-lg font-bold text-[#172554]">TeleMed Hybrid System</h1>
-            <p className="text-xs text-slate-500">Purwarupa Skripsi Client-Server & WebSocket</p>
+          <div className="space-y-3">
+            <h2 className="text-2xl font-bold leading-snug">
+              Konsultasi Kesehatan Real-Time yang Andal
+            </h2>
+            <p className="text-xs text-teal-100 leading-relaxed">
+              Purwarupa penelitian arsitektur Hybrid Client-Server (REST API + Socket.IO) dengan pemulihan pesan otomatis berbasis sequence number.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-teal-100">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>Terenkripsi HTTPS/WSS • Data Simulasi Penelitian</span>
           </div>
         </div>
+
+        {/* Right Login Form */}
+        <div className="p-6 sm:p-8">
+          <div className="flex items-center gap-3 mb-6 md:hidden">
+            <div className="w-10 h-10 rounded-xl bg-[#0D9488] flex items-center justify-center text-white">
+              <Activity className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-[#0F172A] dark:text-white">MediConnect</h1>
+              <p className="text-xs text-slate-500">Telemedicine Chat System</p>
+            </div>
+          </div>
+          <h2 className="text-lg font-bold text-[#0F172A] dark:text-white mb-1">Masuk ke Akun</h2>
+          <p className="text-xs text-slate-500 mb-5">Gunakan email terdaftar atau akun uji penelitian.</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -96,10 +125,20 @@ export default function LoginPage() {
             </div>
           </div>
 
+          <div className="flex items-center justify-between text-xs">
+            <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400 cursor-pointer">
+              <input type="checkbox" className="rounded border-slate-300" />
+              Ingat saya
+            </label>
+            <Link to="/forgot-password" className="text-[#0D9488] font-medium hover:underline">
+              Lupa kata sandi?
+            </Link>
+          </div>
+
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 rounded-xl bg-[#2563EB] text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 transition"
+            className="w-full py-2.5 rounded-xl bg-[#0D9488] text-white text-sm font-semibold hover:bg-teal-700 disabled:opacity-50 transition"
           >
             {submitting ? 'Memproses...' : 'Masuk ke Sistem'}
           </button>
@@ -139,10 +178,11 @@ export default function LoginPage() {
 
         <p className="mt-5 text-center text-xs text-slate-500">
           Belum memiliki akun?{' '}
-          <Link to="/register" className="text-[#2563EB] font-medium hover:underline">
+          <Link to="/register" className="text-[#0D9488] font-medium hover:underline">
             Daftar Pasien / Dokter
           </Link>
         </p>
+        </div>
       </div>
     </div>
   );

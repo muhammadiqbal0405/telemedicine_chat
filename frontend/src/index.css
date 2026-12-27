@@ -19,3 +19,10 @@
   background-color: #CBD5E1;
   border-radius: 9999px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

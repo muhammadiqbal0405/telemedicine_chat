@@ -8,6 +8,7 @@ import DashboardLayout from './layouts/DashboardLayout';
 
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import UserManagementPage from './pages/admin/UserManagementPage';
@@ -29,6 +30,7 @@ import AppointmentBookingPage from './pages/patient/AppointmentBookingPage';
 import ChatConsultationPage from './pages/shared/ChatConsultationPage';
 import ConsultationsListPage from './pages/shared/ConsultationsListPage';
 import MedicalRecordsPage from './pages/shared/MedicalRecordsPage';
+import ProfilePage from './pages/shared/ProfilePage';
 
 function RootRedirect() {
   const { user, loading } = useAuth();
@@ -52,6 +54,7 @@ export default function App() {
             <Route path="/" element={<RootRedirect />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
             {/* ADMIN ROUTES */}
             <Route
@@ -90,6 +93,7 @@ export default function App() {
               <Route path="chat/:conversationId" element={<ChatConsultationPage />} />
               <Route path="history" element={<ConsultationsListPage key="doc-history" filterType="history" />} />
               <Route path="medical-records" element={<MedicalRecordsPage />} />
+              <Route path="profile" element={<ProfilePage />} />
             </Route>
 
             {/* PATIENT ROUTES */}
@@ -110,6 +114,7 @@ export default function App() {
               <Route path="chat/:conversationId" element={<ChatConsultationPage />} />
               <Route path="history" element={<ConsultationsListPage key="pat-history" filterType="history" />} />
               <Route path="medical-records" element={<MedicalRecordsPage />} />
+              <Route path="profile" element={<ProfilePage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
